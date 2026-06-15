@@ -9,7 +9,7 @@
 
 허리 디스크 진단은 MRI를 보는 의료진의 경험에 크게 의존하고, 같은 영상도 보는 사람에 따라 판단이 달라질 수 있습니다. **MDN**은 이 과정에 객관적이고 정량적인 기준을 더하기 위해 만들어졌습니다.
 
-환자의 T1·T2 MRI를 넣으면, AI가 추간판(IVD)을 자동으로 찾아 분할하고 디스크마다 **팽윤·종판 이상·협착** 가능성을 수치로 알려줍니다. 결과는 표뿐 아니라 회전·확대가 가능한 **3D 모델**로 보여주어, 어느 디스크에 어떤 문제가 있는지 한눈에 파악할 수 있습니다.
+환자의 T1·T2 MRI를 넣으면, AI가 추간판(IVD)을 자동으로 찾아 분할하고 디스크마다 **팽윤·종판 변성·협착** 가능성을 수치로 알려줍니다. 결과는 표뿐 아니라 회전·확대가 가능한 **3D 모델**로 보여주어, 어느 디스크에 어떤 문제가 있는지 한눈에 파악할 수 있습니다.
 
 별도 서버나 설치 과정 없이 **실행 파일 하나로 동작하는 데스크톱 프로그램**으로, 의료진이 MRI만 올리면 바로 분석 결과를 확인할 수 있도록 설계했습니다.
 
@@ -36,11 +36,9 @@ MRI 입력 → 전처리(정합·정규화) → 디스크 분할(U-Net) → 병�
 | 단계 | 모델 | 핵심 |
 |---|---|---|
 | 디스크 분할 | U-Net (ResNet34) | 척추체·척추관·6개 IVD를 9클래스로 분할 |
-| 팽윤 | ResNet18 + Soft MaskedGAP | IVD별 팽윤 여부 |
+| 팽윤 | ResNet18 + Soft MaskedGAP | 디스크별 팽윤 여부 |
 | 종판 | EfficientNet-B0 + Multi-Scale SE | 상·하 종판 변성 |
-| 협착 | 경량 CNN + Attention Pooling | IVD별 협착 여부 |
-
-분할 IVD Dice **0.84**, 협착 분류 AUC **0.95** 등, 주요 지표에서 안정적인 성능을 보입니다.
+| 협착 | 경량 CNN + Attention Pooling | 디스크별 협착 여부 |
 
 ---
 
@@ -48,7 +46,23 @@ MRI 입력 → 전처리(정합·정규화) → 디스크 분할(U-Net) → 병�
 
 ```
 MDN/
-├── seg/            # 디스크 분할 (전처리 + 학습)
-├── cla/            # 병변 분류 — bulging / endplate / narrowing
-└── Discprogram/    # 데스크톱 앱 (PyQt5 GUI · 파이프라인 · 3D 렌더 · DICOM 변환)
+├── App/                          # 데스크톱 앱
+│   ├── appdesktop.py               # PyQt5 GUI (메인 진입점)
+│   ├── dicom_mha.py                # DICOM → T1/T2 .mha 변환
+│   ├── pipeline.py                 # 전처리·분할·분류 파이프라인
+│   └── render3d.py                 # PyVista 3D 렌더링
+├── Segmentation/                 # 디스크 분할 (전처리 + 학습)
+├── Bulging/                      # 팽윤 분류
+│   ├── bulging_preprocessing.py
+│   └── bulging_train.py
+├── Endplate/                     # 종판 분류
+│   ├── endplate_preprocessing.py
+│   └── endplate_train.py
+├── Narrowing/                    # 협착 분류
+│   ├── narrowing_preprocessing.py
+│   └── narrowing_train.py
+├── .gitignore
+└── README.md
 ```
+
+> ⚠️ 본 시스템은 연구·학습 목적의 **진단 보조 도구**이며, 실제 임상 진단을 대체하지 않습니다.
