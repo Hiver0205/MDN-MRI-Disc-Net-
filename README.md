@@ -51,7 +51,9 @@ MDN/
 │   ├── dicom_mha.py                # DICOM → T1/T2 .mha 변환
 │   ├── pipeline.py                 # 전처리·분할·분류 파이프라인
 │   └── render3d.py                 # PyVista 3D 렌더링
-├── Segmentation/                 # 디스크 분할 (전처리 + 학습)
+├── Segmentation/                 # 디스크 분할
+│   ├── seg_preprocessing.py
+│   └── seg_train.py
 ├── Bulging/                      # 팽윤 분류
 │   ├── bulging_preprocessing.py
 │   └── bulging_train.py
@@ -61,7 +63,6 @@ MDN/
 ├── Narrowing/                    # 협착 분류
 │   ├── narrowing_preprocessing.py
 │   └── narrowing_train.py
-├── .gitignore
 └── README.md
 ```
 
